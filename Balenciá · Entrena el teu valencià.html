@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Balenciá | Entrena el teu valencià</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts: Space Grotesk, Syne & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Space Grotesk"', 'sans-serif'],
+                        display: ['"Syne"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#FAF7F0',
+                        paperDark: '#F0EBE0',
+                        ink: '#141414',
+                        taronja: '#FF5E1A',
+                        cobalt: '#1D4ED8',
+                        maragda: '#10B981',
+                        llima: '#FACC15',
+                        corall: '#EF4444',
+                        lila: '#8B5CF6',
+                    },
+                    boxShadow: {
+                        'brutal': '4px 4px 0px #141414',
+                        'brutal-lg': '6px 6px 0px #141414',
+                        'brutal-sm': '2px 2px 0px #141414',
+                    },
+                    animation: {
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-3px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(5px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0.8' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF7F0;
+            background-image: radial-gradient(#141414 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #141414;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Neo-brutalist tactile button physics */
+        .brutal-btn {
+            border: 2.5px solid #141414;
+            box-shadow: 4px 4px 0px #141414;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+        .brutal-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #141414;
+        }
+        .brutal-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #141414;
+        }
+
+        .brutal-card {
+            background-color: #FFFFFF;
+            border: 3px solid #141414;
+            box-shadow: 6px 6px 0px #141414;
+        }
+
+        .brutal-pill {
+            border: 2.5px solid #141414;
+            transition: all 0.12s ease;
+        }
+
+        .senyera-stripe {
+            background: repeating-linear-gradient(
+                90deg,
+                #FACC15 0px, #FACC15 24px,
+                #EF4444 24px, #EF4444 48px
+            );
+        }
+
+        :root { color-scheme: light; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        .option-btn:focus-visible, [role=button]:focus-visible, button:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+        button, input {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-llima selection:text-ink flex flex-col">
+
+    <!-- Top Senyera Border -->
+    <div class="h-2.5 w-full senyera-stripe border-b-2 border-ink"></div>
+
+    <!-- Header / Arcade Bar -->
+    <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="app.goHome()" class="flex items-center gap-3 group focus:outline-none">
+            <div class="w-12 h-12 rounded-xl bg-taronja border-2 border-ink shadow-brutal-sm flex items-center justify-center text-2xl group-hover:-rotate-6 transition-transform">
+                🍊
+            </div>
+            <div class="text-left">
+                <div class="flex items-center gap-2">
+                    <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+                        Balenciá
+                    </h1>
+                    <span class="px-2 py-0.5 text-[10px] font-mono font-extrabold uppercase bg-llima border-2 border-ink rounded-md -rotate-2">
+                        PRO
+                    </span>
+                </div>
+                <p class="text-xs font-bold text-neutral-600 hidden sm:block">Zero rotllo · 100% Valencià</p>
+            </div>
+        </button>
+
+        <!-- Player Metrics -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+            <!-- Average Grade -->
+            <div class="bg-white border-2 border-ink shadow-brutal-sm px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Nota mitjana de les teues partides">
+                <span class="text-xs font-bold text-neutral-600 hidden sm:inline">Mitjana:</span>
+                <span id="header-avg" class="font-mono font-extrabold text-sm text-cobalt">--</span>
+            </div>
+
+            <!-- XP -->
+            <div class="bg-llima border-2 border-ink shadow-brutal-sm px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Punts acumulats">
+                <span class="text-sm">⚡</span>
+                <span id="header-xp" class="font-mono font-extrabold text-sm text-ink">0 XP</span>
+            </div>
+
+            <!-- Sound Button -->
+            <button id="btn-sound" onclick="app.toggleSound()" class="brutal-btn bg-white p-2 rounded-xl text-ink" title="So activat/desactivat">
+                <span id="sound-icon" class="text-base leading-none block">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-4 sm:py-6 flex flex-col justify-center">
+
+        <!-- ==================== VIEW 1: CUSTOM PRACTICE BUILDER (HOME) ==================== -->
+        <section id="view-hub" class="space-y-6 animate-pop">
+
+            <div class="brutal-card rounded-3xl p-5 sm:p-7 bg-white">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b-2 border-dashed border-neutral-300">
+                    <div>
+                        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-ink">
+                            Configura el teu entrenament
+                        </h2>
+                        <p class="text-sm text-neutral-600 font-medium">
+                            Tria els grups que vols repassar, el nivell i llança't a jugar.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-center">
+                        <button onclick="app.selectAllCategories()" class="px-3 py-1.5 text-xs font-bold bg-paperDark hover:bg-llima border-2 border-ink rounded-lg transition-colors">
+                            Marcar tots
+                        </button>
+                        <button onclick="app.confirmResetProgress()" class="px-3 py-1.5 text-xs font-bold text-corall hover:bg-red-50 border-2 border-ink rounded-lg transition-colors">
+                            Reiniciar dades
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 1: SELECT GROUPS / CATEGORIES -->
+                <div class="mt-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-mono font-extrabold uppercase tracking-wider text-ink flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-md bg-ink text-white inline-flex items-center justify-center text-[11px]">1</span>
+                            Què vols practicar? (Pots triar-ne diversos)
+                        </label>
+                        <span id="selected-count-label" class="text-xs font-mono font-bold text-cobalt">6 grups actius</span>
+                    </div>
+
+                    <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- STEP 2 & 3: LEVEL + GAME MODE -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 pt-5 border-t-2 border-dashed border-neutral-300">
+                    
+                    <!-- Step 2: Difficulty Level -->
+                    <div>
+                        <label class="text-xs font-mono font-extrabold uppercase tracking-wider text-ink flex items-center gap-2 mb-3">
+                            <span class="w-5 h-5 rounded-md bg-ink text-white inline-flex items-center justify-center text-[11px]">2</span>
+                            Nivell de dificultat
+                        </label>
+                        <div class="grid grid-cols-2 gap-2.5" id="level-selector">
+                            <button type="button" data-level="all" onclick="app.setDifficulty('all')" class="lvl-btn p-3 rounded-xl border-2 border-ink text-left font-bold text-sm transition-all">
+                                <div>🎲 Barreja Total</div>
+                                <div class="text-[11px] font-normal opacity-80">Tots els nivells</div>
+                            </button>
+                            <button type="button" data-level="1" onclick="app.setDifficulty('1')" class="lvl-btn p-3 rounded-xl border-2 border-ink text-left font-bold text-sm transition-all">
+                                <div>🌱 Nivell 1: Bàsic</div>
+                                <div class="text-[11px] font-normal opacity-80">Essencial i directe</div>
+                            </button>
+                            <button type="button" data-level="2" onclick="app.setDifficulty('2')" class="lvl-btn p-3 rounded-xl border-2 border-ink text-left font-bold text-sm transition-all">
+                                <div>⚡ Nivell 2: Mitjà</div>
+                                <div class="text-[11px] font-normal opacity-80">Trampes d'ESO</div>
+                            </button>
+                            <button type="button" data-level="3" onclick="app.setDifficulty('3')" class="lvl-btn p-3 rounded-xl border-2 border-ink text-left font-bold text-sm transition-all">
+                                <div>🔥 Nivell 3: Pro</div>
+                                <div class="text-[11px] font-normal opacity-80">Batxillerat / C1</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Game Mode & Length -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <label class="text-xs font-mono font-extrabold uppercase tracking-wider text-ink flex items-center gap-2 mb-3">
+                                <span class="w-5 h-5 rounded-md bg-ink text-white inline-flex items-center justify-center text-[11px]">3</span>
+                                Mode de joc
+                            </label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" id="mode-btn-test" onclick="app.setMode('test')" class="p-3.5 rounded-xl border-2 border-ink text-left font-bold text-sm transition-all">
+                                    <div class="text-base">🎯 Tipus Test</div>
+                                    <div class="text-[11px] font-normal opacity-85 mt-0.5">4 opcions amb parany</div>
+                                </button>
+                                <button type="button" id="mode-btn-write" onclick="app.setMode('write')" class="p-3.5 rounded-xl border-2 border-ink text-left font-bold text-sm transition-all">
+                                    <div class="text-base">✍️ Escriptura</div>
+                                    <div class="text-[11px] font-normal opacity-85 mt-0.5">Ortografia + teclat ràpid</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Question Count Selector -->
+                        <div class="mt-4 flex items-center justify-between bg-paper px-3.5 py-2 rounded-xl border-2 border-ink">
+                            <span class="text-xs font-bold text-ink">Preguntes per ronda:</span>
+                            <div class="flex gap-1.5" id="qcount-selector">
+                                <button type="button" data-q="10" onclick="app.setQuestionCount(10)" class="qcount-btn px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold border-2 border-ink">10</button>
+                                <button type="button" data-q="15" onclick="app.setQuestionCount(15)" class="qcount-btn px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold border-2 border-ink">15</button>
+                                <button type="button" data-q="20" onclick="app.setQuestionCount(20)" class="qcount-btn px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold border-2 border-ink">20</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BIG START CTA -->
+                <div class="mt-7">
+                    <button id="btn-start-game" onclick="app.startCustomGame()" class="brutal-btn w-full py-4 px-6 rounded-2xl bg-taronja hover:bg-orange-500 text-white font-display text-xl sm:text-2xl font-extrabold tracking-wide flex items-center justify-center gap-3">
+                        <span>COMENÇAR PARTIDA</span>
+                        <span class="bg-ink text-llima px-2.5 py-0.5 rounded-lg font-mono text-sm" id="pool-size-badge">10 preg.</span>
+                    </button>
+                    <p id="selection-warning" class="hidden text-center text-xs font-bold text-corall mt-2">
+                        ⚠️ Selecciona almenys un grup per a poder jugar.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ACTIVE GAME ARENA ==================== -->
+        <section id="view-game" class="hidden max-w-2xl w-full mx-auto space-y-4">
+            
+            <!-- Top Game HUD -->
+            <div class="bg-white border-2 border-ink shadow-brutal rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <button onclick="app.goHome()" class="w-10 h-10 rounded-xl bg-paperDark hover:bg-corall hover:text-white border-2 border-ink flex items-center justify-center font-extrabold text-base transition-colors" title="Eixir al menú">
+                    ✕
+                </button>
+
+                <!-- Progress Bar -->
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs font-mono font-extrabold mb-1">
+                        <span id="game-cat-indicator" class="text-cobalt truncate max-w-[160px] sm:max-w-[240px]">Categoria</span>
+                        <span id="game-counter" class="text-ink">1 / 10</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-paperDark rounded-full overflow-hidden border-2 border-ink">
+                        <div id="game-progress-bar" class="h-full bg-maragda transition-all duration-300 border-r-2 border-ink" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Combo & Live Grade -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="streak-badge" class="px-2.5 py-1 rounded-xl bg-llima border-2 border-ink font-mono font-extrabold text-xs flex items-center gap-1 transition-transform">
+                        <span>🔥</span><span id="game-streak">0</span>
+                    </div>
+                    <div class="px-2.5 py-1 rounded-xl bg-cobalt text-white border-2 border-ink font-mono font-extrabold text-xs">
+                        <span id="game-live-score">0.0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Question Flashcard -->
+            <div id="question-card" class="brutal-card rounded-3xl p-6 sm:p-8 text-center relative">
+                
+                <!-- Top Badges -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+                    <span id="question-category-badge" class="px-3 py-1 rounded-full bg-llima border-2 border-ink text-xs font-extrabold text-ink">
+                        Apòstrof
+                    </span>
+                    <span id="question-level-badge" class="px-2.5 py-1 rounded-full bg-paperDark border-2 border-ink text-xs font-mono font-bold text-neutral-700">
+                        Nivell 2
+                    </span>
+                </div>
+
+                <p id="question-instruction" class="text-xs font-mono font-extrabold uppercase tracking-widest text-neutral-500">
+                    Tradueix al valencià:
+                </p>
+
+                <h2 id="question-word" class="font-display text-3xl sm:text-5xl font-extrabold text-ink tracking-tight my-3 leading-tight">
+                    El agua
+                </h2>
+
+                <p id="question-hint" class="text-sm font-medium text-neutral-600 min-h-[20px]">
+                    <!-- Context clue if any -->
+                </p>
+
+                <!-- MODE A: MULTIPLE CHOICE (4 OPTIONS) -->
+                <div id="area-test" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- MODE B: WRITING MODE -->
+                <div id="area-write" class="hidden mt-6 space-y-4">
+                    <form id="write-form" onsubmit="app.submitWriting(event)">
+                        <input 
+                            type="text" 
+                            id="write-input" 
+                            autocomplete="off" 
+                            autocorrect="off" 
+                            autocapitalize="off" 
+                            spellcheck="false"
+                            placeholder="Escriu ací en valencià..."
+                            class="w-full bg-paper border-3 border-ink focus:bg-white focus:ring-4 focus:ring-llima rounded-2xl px-4 py-4 text-center text-xl sm:text-2xl font-mono font-extrabold text-ink placeholder-neutral-400 focus:outline-none transition-all"
+                        >
+                    </form>
+
+                    <!-- Quick Special Characters Keyboard -->
+                    <div class="bg-paperDark p-2.5 rounded-2xl border-2 border-ink">
+                        <div class="text-[10px] font-mono font-bold uppercase text-neutral-600 mb-1.5">
+                            Teclat ràpid (clic per inserir):
+                        </div>
+                        <div id="special-chars-bar" class="flex flex-wrap justify-center gap-1.5">
+                            <!-- Buttons injected by JS -->
+                        </div>
+                    </div>
+
+                    <button id="btn-check-write" type="button" onclick="app.submitWriting()" class="brutal-btn w-full py-3.5 px-6 rounded-2xl bg-taronja text-white font-display font-extrabold text-lg">
+                        Comprovar resposta ↵
+                    </button>
+                </div>
+
+                <!-- SMART FEEDBACK BANNER -->
+                <div id="feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl text-left border-2 border-ink shadow-brutal-sm animate-pop">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl sm:text-3xl shrink-0">✅</div>
+                        <div class="flex-1 space-y-1.5">
+                            <h4 id="feedback-title" class="font-display font-extrabold text-lg text-ink">¡Molt bé!</h4>
+                            <div id="feedback-detail" class="text-sm font-bold text-ink"></div>
+                            <div id="feedback-rule" class="text-xs font-medium text-ink bg-white/85 p-2.5 rounded-xl border-2 border-ink mt-2"></div>
+                        </div>
+                    </div>
+                    <button id="btn-next-question" onclick="app.nextQuestion()" class="brutal-btn mt-4 w-full py-3 px-5 rounded-xl font-display font-extrabold text-base bg-ink text-llima hover:bg-neutral-800 flex items-center justify-center gap-2">
+                        <span>Següent pregunta</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: REPORT CARD (BUTLLETÍ DE NOTES) ==================== -->
+        <section id="view-results" class="hidden max-w-3xl w-full mx-auto space-y-6 animate-pop">
+            <div class="brutal-card rounded-3xl p-6 sm:p-8 text-center bg-white">
+                
+                <div class="inline-flex flex-col items-center">
+                    <span id="result-emoji" class="text-5xl mb-2">🏆</span>
+                    <span id="result-qualification" class="px-4 py-1 rounded-full text-xs font-mono font-extrabold uppercase tracking-widest border-2 border-ink">
+                        EXCEL·LENT
+                    </span>
+                </div>
+
+                <h2 id="result-title" class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-3">
+                    Butlletí de Notes
+                </h2>
+
+                <!-- Big Grade -->
+                <div class="my-4 inline-flex items-baseline justify-center gap-1 bg-paper px-6 py-3 rounded-2xl border-2 border-ink shadow-brutal-sm">
+                    <span id="result-grade" class="text-5xl sm:text-7xl font-mono font-extrabold text-taronja">
+                        9.0
+                    </span>
+                    <span class="text-2xl font-mono font-extrabold text-neutral-500">/ 10</span>
+                </div>
+
+                <p id="result-message" class="text-neutral-700 font-bold text-sm sm:text-base max-w-md mx-auto">
+                    Brutal! Dominis la normativa com un autèntic crack.
+                </p>
+
+                <!-- Stats Strip -->
+                <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mt-6">
+                    <div class="bg-paper border-2 border-ink rounded-2xl p-3">
+                        <div class="text-xs font-bold text-neutral-600">Encerts</div>
+                        <div id="result-hits" class="text-lg sm:text-xl font-mono font-extrabold text-maragda mt-0.5">9/10</div>
+                    </div>
+                    <div class="bg-paper border-2 border-ink rounded-2xl p-3">
+                        <div class="text-xs font-bold text-neutral-600">Ratxa Màx.</div>
+                        <div id="result-streak" class="text-lg sm:text-xl font-mono font-extrabold text-taronja mt-0.5">🔥 6</div>
+                    </div>
+                    <div class="bg-paper border-2 border-ink rounded-2xl p-3">
+                        <div class="text-xs font-bold text-neutral-600">XP Guanyats</div>
+                        <div id="result-xp" class="text-lg sm:text-xl font-mono font-extrabold text-cobalt mt-0.5">+150</div>
+                    </div>
+                </div>
+
+                <!-- Category Breakdown (Where did you fail most?) -->
+                <div id="category-breakdown-box" class="mt-6 text-left bg-paperDark p-4 rounded-2xl border-2 border-ink">
+                    <h4 class="text-xs font-mono font-extrabold uppercase text-ink mb-3">
+                        📊 Rendiment per grups en esta ronda:
+                    </h4>
+                    <div id="category-breakdown-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-7">
+                    <button onclick="app.goHome()" class="brutal-btn px-5 py-3 rounded-2xl bg-white text-ink font-extrabold text-sm">
+                        🎛️ Canviar grups / nivell
+                    </button>
+                    <button id="btn-retry-mistakes" onclick="app.retryMistakes()" class="brutal-btn hidden px-5 py-3 rounded-2xl bg-llima text-ink font-extrabold text-sm">
+                        🎯 Repassar fallades (<span id="mistakes-count">0</span>)
+                    </button>
+                    <button onclick="app.restartSameConfig()" class="brutal-btn px-6 py-3 rounded-2xl bg-taronja text-white font-extrabold text-sm">
+                        🔄 Nova ronda igual
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detailed Review Table -->
+            <div class="brutal-card rounded-3xl p-5 sm:p-6 bg-white">
+                <h3 class="font-display text-lg font-extrabold text-ink mb-4 flex items-center gap-2">
+                    <span>📋</span> Revisió detall a detall
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-ink text-xs font-mono uppercase text-neutral-600">
+                                <th class="py-2.5 px-3">Grup</th>
+                                <th class="py-2.5 px-3">Pregunta</th>
+                                <th class="py-2.5 px-3">La teua resposta</th>
+                                <th class="py-2.5 px-3">Correcte</th>
+                            </tr>
+                        </thead>
+                        <tbody id="review-table-body" class="divide-y divide-neutral-200 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal for Reset Confirmation -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+        <div class="brutal-card max-w-sm w-full rounded-3xl p-6 text-center space-y-4 bg-white animate-pop">
+            <div class="text-4xl">🗑️</div>
+            <h3 class="font-display text-xl font-extrabold text-ink">Esborrar totes les notes?</h3>
+            <p class="text-sm font-medium text-neutral-600">Es reiniciarà la teua nota mitjana, els punts XP i les estadístiques guardades.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="app.closeResetModal()" class="brutal-btn flex-1 py-2.5 rounded-xl bg-paper text-ink font-bold text-sm">
+                    Cancel·lar
+                </button>
+                <button onclick="app.executeResetProgress()" class="brutal-btn flex-1 py-2.5 rounded-xl bg-corall text-white font-bold text-sm">
+                    Sí, esborra
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-5xl mx-auto px-4 py-4 text-center text-xs font-bold text-neutral-600">
+        Balenciá · Normativa AVL · Fet per a aprovar sense patir 🍊
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SOUND ENGINE (Web Audio API - Arcade Tactile Sounds)
+         * ============================================================================
+         */
+        class SoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, offset = 0, gainVal = 0.14) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + offset);
+
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + offset + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + offset);
+                    osc.stop(this.ctx.currentTime + offset + duration);
+                } catch (e) {}
+            }
+
+            playClick() {
+                this.playTone(680, 'triangle', 0.045, 0, 0.08);
+            }
+
+            playCorrect(streak = 1) {
+                const boost = Math.min(streak * 22, 180);
+                this.playTone(523.25 + boost, 'triangle', 0.12, 0, 0.15);
+                this.playTone(783.99 + boost, 'triangle', 0.2, 0.07, 0.15);
+            }
+
+            playWrong() {
+                this.playTone(190, 'sawtooth', 0.16, 0, 0.12);
+                this.playTone(145, 'sawtooth', 0.25, 0.1, 0.12);
+            }
+
+            playFinish(passed) {
+                if (passed) {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                        this.playTone(f, 'triangle', 0.25, i * 0.09, 0.16);
+                    });
+                } else {
+                    this.playTone(311.13, 'sine', 0.25, 0, 0.14);
+                    this.playTone(261.63, 'sine', 0.35, 0.18, 0.14);
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. CURATED VALENCIAN DATABASE (6 Specialized Groups x 16+ items = 100+ items)
+         *    Levels: 1 (Bàsic), 2 (Mitjà / ESO), 3 (Pro / Batxillerat-C1)
+         * ============================================================================
+         */
+        const CATEGORIES_DATA = [
+            {
+                id: 'apostrof',
+                name: 'Apòstrof i Contraccions',
+                shortName: 'Apòstrof',
+                icon: '✂️',
+                desc: "l'aigua, d'hivern, la universitat, del, pel...",
+                badgeColor: 'bg-taronja text-white',
+                items: [
+                    { lvl: 1, es: "El agua", val: "l'aigua", distractors: ["el aigua", "la aigua", "l'agua"], rule: "L'article 'la' s'apostrofa davant de vocal: l'aigua." },
+                    { lvl: 1, es: "La hora", val: "l'hora", distractors: ["la hora", "el hora", "l'ora"], rule: "La 'h' és muda, per tant 'la' s'apostrofa davant de 'ho-': l'hora." },
+                    { lvl: 1, es: "El hombre", val: "l'home", distractors: ["el home", "l'hombre", "la home"], rule: "Article masculí + 'h' muda = l'home." },
+                    { lvl: 1, es: "De el (contracción)", val: "del", distractors: ["de el", "d'el", "dell"], rule: "La preposició 'de' + article 'el' sempre es contrau en 'del' (si no s'apostrofa el nom següent)." },
+                    { lvl: 1, es: "A el (contracción)", val: "al", distractors: ["a el", "a'l", "all"], rule: "'a' + 'el' = al (Ex: Vaig al cine)." },
+                    { lvl: 2, es: "La universidad", val: "la universitat", distractors: ["l'universitat", "la universidat", "l'universidad"], rule: "¡EXCEPCIÓ CLAU! 'la' i 'una' NO s'apostrofen davant de 'i' o 'u' àtones: la universitat." },
+                    { lvl: 2, es: "La historia", val: "la història", distractors: ["l'història", "la historia", "l'historia"], rule: "¡EXCEPCIÓ! 'història' comença per 'hi-' àtona i és femení -> la història (sense apòstrof)." },
+                    { lvl: 2, es: "Una isla", val: "una illa", distractors: ["un'illa", "una isla", "l'illa"], rule: "'una' davant de 'i-' àtona no s'apostrofa: una illa." },
+                    { lvl: 2, es: "De invierno", val: "d'hivern", distractors: ["de hivern", "de ivern", "d'ivern"], rule: "La preposició 'de' SÍ que s'apostrofa davant de 'i/u' àtones: d'hivern." },
+                    { lvl: 2, es: "De octubre", val: "d'octubre", distractors: ["de octubre", "del octubre", "d'otubre"], rule: "Preposició 'de' + vocal = d'octubre." },
+                    { lvl: 2, es: "Por el camino", val: "pel camí", distractors: ["per el camí", "p'el camí", "pel camino"], rule: "Contracció obligatòria: 'per' + 'el' = pel camí." },
+                    { lvl: 3, es: "Del árbol", val: "de l'arbre", distractors: ["del arbre", "de el arbre", "d'arbre"], rule: "Quan hi ha apòstrof, es desfà la contracció 'del' -> de l'arbre." },
+                    { lvl: 3, es: "Por el invierno", val: "per l'hivern", distractors: ["pel hivern", "per el hivern", "pel l'hivern"], rule: "Es desfà la contracció 'pel' perquè 'hivern' apostrofa: per l'hivern." },
+                    { lvl: 3, es: "La hiena", val: "la hiena", distractors: ["l'hiena", "la iena", "l'iena"], rule: "Davant de 'i' consonàntica (diftong creixent 'ie-') no s'apostrofa: la hiena." },
+                    { lvl: 3, es: "El yoga", val: "el ioga", distractors: ["l'ioga", "el yoga", "l'yoga"], rule: "La 'i' fa de consonant en 'ioga', per això no s'apostrofa: el ioga." },
+                    { lvl: 3, es: "La una (de la tarde)", val: "la una", distractors: ["l'una", "la 1", "l'un"], rule: "Excepció normativa: l'hora 'la una' no s'apostrofa mai." }
+                ]
+            },
+            {
+                id: 'accentuacio',
+                name: 'Accentuació (Oberta / Tancada)',
+                shortName: 'Accentuació',
+                icon: '⚡',
+                desc: "cafè, arròs, València, també, autobús, examen...",
+                badgeColor: 'bg-cobalt text-white',
+                items: [
+                    { lvl: 1, es: "Café", val: "cafè", distractors: ["café", "cafe", "càfe"], rule: "En valencià la 'e' de 'cafè' és oberta -> accent greu (`)." },
+                    { lvl: 1, es: "Arroz", val: "arròs", distractors: ["arrós", "arros", "aròs"], rule: "Vocal 'o' oberta + doble 'rr': arròs." },
+                    { lvl: 1, es: "También", val: "també", distractors: ["tambè", "tambe", "tanbé"], rule: "Vocal 'e' tancada -> accent agut (é): també." },
+                    { lvl: 1, es: "Valencia", val: "València", distractors: ["Valencia", "Valéncia", "Balència"], rule: "La 'e' tónica de 'València' és oberta: accent greu (è)." },
+                    { lvl: 1, es: "Después", val: "després", distractors: ["desprès", "despres", "despuès"], rule: "Aguda acabada en '-s' amb 'e' tancada: després." },
+                    { lvl: 2, es: "Teléfono", val: "telèfon", distractors: ["teléfon", "telefon", "telèfono"], rule: "Plana acabada en '-n' amb 'e' oberta: telèfon." },
+                    { lvl: 2, es: "Móvil", val: "mòbil", distractors: ["móbil", "mòvil", "mobil"], rule: "Plana acabada en '-l' amb 'o' oberta i 'b': mòbil." },
+                    { lvl: 2, es: "Inglés", val: "anglès", distractors: ["anglés", "angles", "àngles"], rule: "Els gentilicis en '-ès' porten accent obert: anglès, francès." },
+                    { lvl: 2, es: "Canción", val: "cançó", distractors: ["cançò", "canço", "cansó"], rule: "Aguda acabada en vocal amb 'o' tancada: cançó." },
+                    { lvl: 2, es: "Examen", val: "examen", distractors: ["exàmen", "exámen", "esamen"], rule: "Plana acabada en '-n': NO porta accent! (En plural 'exàmens' sí)." },
+                    { lvl: 2, es: "Allí", val: "allà", distractors: ["alla", "allá", "ayà"], rule: "La vocal 'a' sempre porta accent obert (`): allà." },
+                    { lvl: 3, es: "Próximo", val: "pròxim", distractors: ["próxim", "proxim", "pròcsim"], rule: "Plana acabada en '-m' amb 'o' oberta: pròxim." },
+                    { lvl: 3, es: "Té (infusión)", val: "te", distractors: ["té", "tè", "tê"], rule: "Diacrític: el verb 'tenir' porta accent ('té'), la infusió NO ('te')." },
+                    { lvl: 3, es: "Suelo / Tierra", val: "sòl", distractors: ["sol", "sól", "suelo"], rule: "Diacrític: 'sol' (astre) no porta accent; 'sòl' (terra) porta accent obert." },
+                    { lvl: 3, es: "Atmósfera", val: "atmosfera", distractors: ["atmòsfera", "atmósfera", "admosfera"], rule: "¡Compte! En valencià és plana ('at-mos-fe-ra') i no porta accent." },
+                    { lvl: 3, es: "Fútbol", val: "futbol", distractors: ["fútbol", "fútbòl", "futbòl"], rule: "En valencià és aguda ('fut-bol') i acabada en '-l' no s'accentua." }
+                ]
+            },
+            {
+                id: 'dieresi',
+                name: 'Dièresi (ï / ü)',
+                shortName: 'Dièresi',
+                icon: '👀',
+                desc: "veïna, països, pingüí, raïm, agraït, aigua...",
+                badgeColor: 'bg-lila text-white',
+                items: [
+                    { lvl: 1, es: "Vecina", val: "veïna", distractors: ["veina", "veína", "beïna"], rule: "Cal dièresi (ï) per a trencar el diftong: ve-ï-na." },
+                    { lvl: 1, es: "Uva", val: "raïm", distractors: ["raim", "raím", "rraïm"], rule: "Dièresi en la 'i' perquè no forme diftong amb la 'a': ra-ïm." },
+                    { lvl: 1, es: "Pingüino", val: "pingüí", distractors: ["pingüi", "pinguí", "pingüì"], rule: "Dièresi en 'ü' perquè sone + accent agut en 'í': pingüí." },
+                    { lvl: 1, es: "Agua", val: "aigua", distractors: ["aigüa", "agua", "àigua"], rule: "Davant de 'a' o 'o' ('gua', 'quo') la 'u' ja sona sense dièresi: aigua." },
+                    { lvl: 2, es: "Países", val: "països", distractors: ["paísos", "paisos", "païssos"], rule: "'país' porta accent, però en plural ('països') és plana acabada en '-s' i passa a dièresi!" },
+                    { lvl: 2, es: "Agradecido", val: "agraït", distractors: ["agraít", "agrait", "agraìt"], rule: "Participi en '-ït' amb hiat: agra-ït." },
+                    { lvl: 2, es: "Egoísta", val: "egoista", distractors: ["egoïsta", "egoísta", "egòista"], rule: "¡EXCEPCIÓ! Els sufixos '-ista' i '-isme' no porten dièresi: egoista." },
+                    { lvl: 2, es: "Cuchillo (de cocina)", val: "ganivet", distractors: ["ganïvet", "ganivét", "cuchillo"], rule: "No hi ha cap contacte vocàlic: ganivet." },
+                    { lvl: 2, es: "Ungüento", val: "ungüent", distractors: ["unguent", "üngüent", "ungüént"], rule: "Davant de 'e' o 'i' ('güe', 'güi') sí que cal dièresi perquè sone la 'u': ungüent." },
+                    { lvl: 2, es: "Paraguas", val: "paraigua", distractors: ["paraigüa", "paràigua", "paraigues"], rule: "En el grup 'gua' no es posa mai dièresi: paraigua." },
+                    { lvl: 3, es: "Conducir (infinitivo)", val: "conduir", distractors: ["conduïr", "conduír", "condüir"], rule: "¡EXCEPCIÓ! Els infinitius, gerundis, futurs i condicionals en '-ir' NO porten dièresi: conduir." },
+                    { lvl: 3, es: "Conducido (participio)", val: "conduït", distractors: ["conduít", "conduit", "condüït"], rule: "El participi SÍ que porta dièresi: conduït (a diferència de l'infinitiu 'conduir')." },
+                    { lvl: 3, es: "Suiza", val: "Suïssa", distractors: ["Suíssa", "Suissa", "Süissa"], rule: "Cal dièresi per a desfer el diftong 'ui': Su-ïs-sa." },
+                    { lvl: 3, es: "Coincidir", val: "coincidir", distractors: ["coïncidir", "coincidír", "cöincidir"], rule: "¡EXCEPCIÓ! Els prefixos 'co-' i 're-' no porten dièresi: coincidir, reunir." },
+                    { lvl: 3, es: "Ambigüedad", val: "ambigüitat", distractors: ["ambiguitat", "ambigüidat", "ambiguïtat"], rule: "Grup 'güi' perquè la 'u' sone: ambigüitat." }
+                ]
+            },
+            {
+                id: 'gramatica',
+                name: 'Errors Gramaticals i Castellanismes',
+                shortName: 'Gramàtica',
+                icon: '🚨',
+                desc: "he d'anar, tanmateix, mentre, massa, darrere...",
+                badgeColor: 'bg-corall text-white',
+                items: [
+                    { lvl: 1, es: "Tengo que estudiar", val: "he d'estudiar", distractors: ["tinc que estudiar", "he de estudiar", "haig que estudiar"], rule: "¡CASTELLANISME GREU! 'Tener que + infinitiu' es diu 'haver de + infinitiu': he d'estudiar." },
+                    { lvl: 1, es: "Demasiado calor", val: "massa calor", distractors: ["demasiada calor", "massa de calor", "molt calor"], rule: "'Demasiado' és un castellanisme. En valencià es diu sempre 'massa' (invariable)." },
+                    { lvl: 1, es: "Entonces", val: "aleshores", distractors: ["entonces", "entonses", "alesores"], rule: "Evita 'entonces'; usa 'aleshores' o 'llavors'." },
+                    { lvl: 1, es: "Mientras tanto", val: "mentrestant", distractors: ["mentres tant", "mientrestant", "mentres"], rule: "La forma normativa és 'mentre' (sense -s) i 'mentrestant'." },
+                    { lvl: 2, es: "Sin embargo / No obstante", val: "tanmateix", distractors: ["sin embargo", "no obstant", "tanmatex"], rule: "Conector estrella de Batxillerat: 'tanmateix' o 'no obstant això'." },
+                    { lvl: 2, es: "Detrás de la puerta", val: "darrere de la porta", distractors: ["detràs de la porta", "darrera la porta", "atràs de la porta"], rule: "'Detràs' és un castellanisme. Es diu 'darrere' (amb -e final)." },
+                    { lvl: 2, es: "Delante de ti", val: "davant de tu", distractors: ["delant de tu", "devant de tu", "davant teu"], rule: "S'escriu amb 'a': 'davant' (no 'devant' ni 'delant')." },
+                    { lvl: 2, es: "A pesar de que llueve", val: "malgrat que plou", distractors: ["a pesar de que plou", "tot i de que plou", "encara de que plou"], rule: "Evita el calc 'a pesar de que'; fes servir 'malgrat que' o 'tot i que'." },
+                    { lvl: 2, es: "Me di cuenta", val: "em vaig adonar", distractors: ["em vaig donar compte", "me vaig donar compte", "em vaig adonar-me"], rule: "No es diu 'donar-se compte', sinó 'adonar-se' (em vaig adonar)." },
+                    { lvl: 3, es: "Tengo miedo de caerme", val: "tinc por de caure", distractors: ["tinc por a caure", "tinc por de caure'm", "tinc mèdo de caure"], rule: "La preposició correcta és 'por de' (no 'por a'), i 'caure' no és pronominal." },
+                    { lvl: 3, es: "El libro que te hablé", val: "el llibre de què et vaig parlar", distractors: ["el llibre que et vaig parlar", "el llibre del que et vaig parlar", "el llibre que et vaig parlar d'ell"], rule: "Darrere de preposició s'usa 'què' (amb accent) o 'del qual' (mai 'del que')." },
+                    { lvl: 3, es: "Además (conector)", val: "endemés", distractors: ["ademés", "endemès", "a més de"], rule: "'Ademés' és un castellanisme; usa 'a més', 'a més a més' o 'endemés'." },
+                    { lvl: 3, es: "Por supuesto", val: "per descomptat", distractors: ["per supost", "per suposat", "per descontat"], rule: "Evita 'per supost'; la forma genuïna és 'per descomptat' o 'és clar'." },
+                    { lvl: 3, es: "Cualquier cosa", val: "qualsevol cosa", distractors: ["cualsevol cosa", "qualsevòl cosa", "qualssevol cosa"], rule: "S'escriu amb 'qu-' i sense accent: qualsevol (plural: qualssevol)." },
+                    { lvl: 3, es: "A menudo", val: "sovint", distractors: ["a menut", "sobint", "sovínt"], rule: "'A menudo' -> 'sovint' (amb 'v' i sense accent)." }
+                ]
+            },
+            {
+                id: 'vocabulari',
+                name: 'Vocabulari i Falsos Amics',
+                shortName: 'Vocabulari',
+                icon: '🍊',
+                desc: "espill, llit, got, albergínia, xarxa, vesprada...",
+                badgeColor: 'bg-maragda text-ink',
+                items: [
+                    { lvl: 1, es: "Cama", val: "llit", distractors: ["cama", "llita", "camà"], rule: "¡Fals amic! En valencià 'cama' és 'pierna'. Cama es diu 'llit'." },
+                    { lvl: 1, es: "Vaso", val: "got", distractors: ["vas", "vaso", "gòt"], rule: "Per a beure aigua fem servir un 'got' ('vas' és un recipient gran)." },
+                    { lvl: 1, es: "Espejo", val: "espill", distractors: ["espejo", "espell", "espirall"], rule: "En valencià normativa preferent és 'espill' (també s'accepta 'mirall')." },
+                    { lvl: 1, es: "Tarde (parte del día)", val: "vesprada", distractors: ["tarde", "tarda", "vesprà"], rule: "En valencià es diu 'bona vesprada' (o 'bona tarda')." },
+                    { lvl: 1, es: "Trabajo / Tarea", val: "faena", distractors: ["feina", "faèna", "trabajo"], rule: "En valencià s'escriu amb 'a': 'faena' (o 'feina')." },
+                    { lvl: 2, es: "Berenjena", val: "albergínia", distractors: ["berengena", "alberginia", "esbergínia"], rule: "Amb 'l', 'g' i accent en la 'í': albergínia." },
+                    { lvl: 2, es: "Red (internet / pesca)", val: "xarxa", distractors: ["red", "xarça", "txarxa"], rule: "S'escriu amb 'x' inicial i intervocàlica: xarxa." },
+                    { lvl: 2, es: "Cepillo", val: "raspall", distractors: ["cepillo", "respall", "raspal"], rule: "Amb 'a' inicial i doble 'll': raspall." },
+                    { lvl: 2, es: "Basura", val: "fem", distractors: ["basura", "fèm", "bassura"], rule: "En valencià es diu 'traure el fem' (o 'brossa')." },
+                    { lvl: 2, es: "Bolsillo", val: "butxaca", distractors: ["bolsillo", "buxaca", "butxàca"], rule: "Amb 'tx' intervocàlica: butxaca." },
+                    { lvl: 2, es: "Cuchara", val: "cullera", distractors: ["cuchara", "cutxera", "cuyera"], rule: "Amb dígraf 'll': cullera." },
+                    { lvl: 3, es: "Murciélago", val: "ratpenat", distractors: ["murciélago", "rat-penat", "ratpenàt"], rule: "Tot junt sense guionet: ratpenat." },
+                    { lvl: 3, es: "Herramienta", val: "eina", distractors: ["ferramenta", "heina", "èina"], rule: "Sense 'h' inicial i amb diftong 'ei': eina." },
+                    { lvl: 3, es: "Almohada", val: "coixí", distractors: ["coixi", "coxí", "coixì"], rule: "Amb 'ix' i accent agut en la 'í': coixí." },
+                    { lvl: 3, es: "Guisante", val: "pèsol", distractors: ["pésol", "pesol", "guisant"], rule: "Amb 'e' oberta (accent greu): pèsol." },
+                    { lvl: 3, es: "Sábana", val: "llençol", distractors: ["llençòl", "lensol", "llensòl"], rule: "Amb 'll', 'ç' i sense accent: llençol." }
+                ]
+            },
+            {
+                id: 'sibilants',
+                name: 'Sibilants i Grafies (ç, ix, tg/tj, l·l)',
+                shortName: 'Sibilants / Grafies',
+                icon: '✍️',
+                desc: "plaça, caixa, viatge, pel·lícula, roig, consell...",
+                badgeColor: 'bg-llima text-ink',
+                items: [
+                    { lvl: 1, es: "Plaza", val: "plaça", distractors: ["plasa", "plassa", "plaza"], rule: "Davant de 'a, o, u' el so 's' sorda s'escriu amb 'ç': plaça." },
+                    { lvl: 1, es: "Caja", val: "caixa", distractors: ["caxa", "caicha", "càixa"], rule: "Darrere de vocal (excepte 'i'), el so 'sh' s'escriu 'ix': caixa." },
+                    { lvl: 1, es: "Coche", val: "cotxe", distractors: ["coche", "coxe", "cotche"], rule: "El so 'ch' entre vocals s'escriu 'tx': cotxe." },
+                    { lvl: 1, es: "Playa", val: "platja", distractors: ["plaja", "platxa", "playa"], rule: "Davant de 'a, o, u' s'escriu 'tj': platja." },
+                    { lvl: 1, es: "Rojo", val: "roig", distractors: ["roj", "rotg", "ròig"], rule: "A final de mot s'escriu '-ig' (femení 'roja'): roig." },
+                    { lvl: 2, es: "Viaje", val: "viatge", distractors: ["viatje", "viage", "viàtge"], rule: "Davant de 'e, i' (com '-atge') s'escriu 'tg': viatge." },
+                    { lvl: 2, es: "Película", val: "pel·lícula", distractors: ["película", "pellícula", "pel·licula"], rule: "Amb ela geminada (l·l) i accent en la 'í': pel·lícula." },
+                    { lvl: 2, es: "Brazo", val: "braç", distractors: ["bras", "brass", "braz"], rule: "A final de paraula si el plural fa '-ços' ('braços'), s'escriu 'ç': braç." },
+                    { lvl: 2, es: "Pescado / Pez", val: "peix", distractors: ["pex", "peis", "peixs"], rule: "S'escriu 'ix' a final de mot: peix." },
+                    { lvl: 2, es: "Consejo", val: "consell", distractors: ["consel", "concell", "consey"], rule: "Amb 's' i dígraf final '-ll': consell." },
+                    { lvl: 3, es: "Inteligente", val: "intel·ligent", distractors: ["inteligent", "intell·igent", "intel·ligént"], rule: "Amb ela geminada (l·l) i sense accent: intel·ligent." },
+                    { lvl: 3, es: "Colegio", val: "col·legi", distractors: ["colegi", "col·légi", "collegi"], rule: "Amb ela geminada (l·l) i 'g' davant de 'i': col·legi." },
+                    { lvl: 3, es: "Excelente", val: "excel·lent", distractors: ["excelent", "ecsel·lent", "excel·lènt"], rule: "Amb 'xc' i ela geminada (l·l): excel·lent." },
+                    { lvl: 3, es: "Despacho", val: "despatx", distractors: ["despach", "despax", "despatg"], rule: "A final de paraula el so 'ch' s'escriu '-tx': despatx." },
+                    { lvl: 3, es: "Medio", val: "mig", distractors: ["mitg", "mij", "míg"], rule: "A final de mot s'escriu '-ig' (femení 'mitja'): mig." }
+                ]
+            }
+        ];
+
+        const SPECIAL_CHARS = ['à', 'è', 'é', 'í', 'ò', 'ó', 'ú', 'ï', 'ü', 'ç', 'l·l', "'"];
+
+        /**
+         * ============================================================================
+         * 3. MAIN APPLICATION CONTROLLER ("Balenciá")
+         * ============================================================================
+         */
+        class BalenciaApp {
+            constructor() {
+                this.sfx = new SoundFX();
+                this.storageKey = 'balencia_app_v1';
+
+                // Persistent user profile & preferences
+                this.state = {
+                    xp: 0,
+                    sound: true,
+                    mode: 'test',          // 'test' | 'write'
+                    difficulty: 'all',     // 'all' | '1' | '2' | '3'
+                    questionCount: 10,     // 10 | 15 | 20
+                    selectedCategories: CATEGORIES_DATA.map(c => c.id),
+                    gradesHistory: []      // array of numbers [8.5, 9.0, ...]
+                };
+
+                // Active game round state
+                this.session = {
+                    questions: [],
+                    currentIndex: 0,
+                    hits: 0,
+                    streak: 0,
+                    maxStreak: 0,
+                    history: [],
+                    answeredCurrent: false,
+                    isReviewRun: false
+                };
+
+                this.loadProgress();
+                this.initUI();
+            }
+
+            // --- Persistence ---
+            loadProgress() {
+                try {
+                    const raw = localStorage.getItem(this.storageKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        this.state = { ...this.state, ...parsed };
+                        if (!Array.isArray(this.state.selectedCategories) || this.state.selectedCategories.length === 0) {
+                            this.state.selectedCategories = CATEGORIES_DATA.map(c => c.id);
+                        }
+                    }
+                } catch (e) {}
+                this.sfx.enabled = this.state.sound;
+            }
+
+            saveProgress() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+                } catch (e) {}
+            }
+
+            // --- UI Setup ---
+            initUI() {
+                this.updateHeaderStats();
+                this.updateSoundUI();
+                this.renderCategoriesGrid();
+                this.setDifficulty(this.state.difficulty, false);
+                this.setMode(this.state.mode, false);
+                this.setQuestionCount(this.state.questionCount, false);
+                this.renderSpecialCharsBar();
+                this.updateAvailablePoolUI();
+            }
+
+            updateHeaderStats() {
+                document.getElementById('header-xp').textContent = `${this.state.xp} XP`;
+                const avgEl = document.getElementById('header-avg');
+                if (this.state.gradesHistory && this.state.gradesHistory.length > 0) {
+                    const sum = this.state.gradesHistory.reduce((a, b) => a + b, 0);
+                    const avg = (sum / this.state.gradesHistory.length).toFixed(1);
+                    avgEl.textContent = `${avg}/10`;
+                } else {
+                    avgEl.textContent = '--';
+                }
+            }
+
+            toggleSound() {
+                this.state.sound = !this.state.sound;
+                this.sfx.enabled = this.state.sound;
+                if (this.state.sound) this.sfx.playClick();
+                this.updateSoundUI();
+                this.saveProgress();
+            }
+
+            updateSoundUI() {
+                document.getElementById('sound-icon').textContent = this.state.sound ? '🔊' : '🔇';
+            }
+
+            // --- Custom Builder Controls ---
+            renderCategoriesGrid() {
+                const grid = document.getElementById('categories-grid');
+                grid.innerHTML = '';
+
+                CATEGORIES_DATA.forEach(cat => {
+                    const isSelected = this.state.selectedCategories.includes(cat.id);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.onclick = () => this.toggleCategory(cat.id);
+
+                    btn.className = `brutal-pill p-3.5 rounded-2xl text-left flex items-start gap-3 transition-all ${
+                        isSelected 
+                        ? 'bg-llima shadow-brutal-sm -translate-y-0.5' 
+                        : 'bg-paper opacity-75 hover:opacity-100'
+                    }`;
+
+                    btn.innerHTML = `
+                        <div class="w-10 h-10 rounded-xl ${cat.badgeColor} border-2 border-ink flex items-center justify-center text-xl shrink-0">
+                            ${cat.icon}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="font-extrabold text-sm text-ink leading-tight">${cat.name}</span>
+                                <span class="w-5 h-5 rounded-md border-2 border-ink flex items-center justify-center text-xs font-extrabold shrink-0 ${isSelected ? 'bg-ink text-llima' : 'bg-white text-transparent'}">
+                                    ✓
+                                </span>
+                            </div>
+                            <p class="text-[11px] font-medium text-neutral-700 mt-1 truncate">
+                                ${cat.desc}
+                            </p>
+                        </div>
+                    `;
+                    grid.appendChild(btn);
+                });
+
+                const count = this.state.selectedCategories.length;
+                document.getElementById('selected-count-label').textContent = 
+                    count === CATEGORIES_DATA.length ? 'Tots els grups (6)' : `${count} grup${count === 1 ? '' : 's'} actiu${count === 1 ? '' : 's'}`;
+            }
+
+            toggleCategory(catId) {
+                this.sfx.playClick();
+                const idx = this.state.selectedCategories.indexOf(catId);
+                if (idx >= 0) {
+                    this.state.selectedCategories.splice(idx, 1);
+                } else {
+                    this.state.selectedCategories.push(catId);
+                }
+                this.saveProgress();
+                this.renderCategoriesGrid();
+                this.updateAvailablePoolUI();
+            }
+
+            selectAllCategories() {
+                this.sfx.playClick();
+                this.state.selectedCategories = CATEGORIES_DATA.map(c => c.id);
+                this.saveProgress();
+                this.renderCategoriesGrid();
+                this.updateAvailablePoolUI();
+            }
+
+            setDifficulty(lvl, sound = true) {
+                this.state.difficulty = lvl;
+                if (sound) this.sfx.playClick();
+                this.saveProgress();
+
+                document.querySelectorAll('.lvl-btn').forEach(btn => {
+                    if (btn.dataset.level === lvl) {
+                        btn.classList.add('bg-cobalt', 'text-white', 'shadow-brutal-sm');
+                        btn.classList.remove('bg-paper', 'text-ink');
+                    } else {
+                        btn.classList.remove('bg-cobalt', 'text-white', 'shadow-brutal-sm');
+                        btn.classList.add('bg-paper', 'text-ink');
+                    }
+                });
+                this.updateAvailablePoolUI();
+            }
+
+            setMode(mode, sound = true) {
+                this.state.mode = mode;
+                if (sound) this.sfx.playClick();
+                this.saveProgress();
+
+                const btnTest = document.getElementById('mode-btn-test');
+                const btnWrite = document.getElementById('mode-btn-write');
+
+                if (mode === 'test') {
+                    btnTest.classList.add('bg-maragda', 'text-ink', 'shadow-brutal-sm');
+                    btnTest.classList.remove('bg-paper');
+                    btnWrite.classList.remove('bg-maragda', 'text-ink', 'shadow-brutal-sm');
+                    btnWrite.classList.add('bg-paper');
+                } else {
+                    btnWrite.classList.add('bg-maragda', 'text-ink', 'shadow-brutal-sm');
+                    btnWrite.classList.remove('bg-paper');
+                    btnTest.classList.remove('bg-maragda', 'text-ink', 'shadow-brutal-sm');
+                    btnTest.classList.add('bg-paper');
+                }
+            }
+
+            setQuestionCount(count, sound = true) {
+                this.state.questionCount = count;
+                if (sound) this.sfx.playClick();
+                this.saveProgress();
+
+                document.querySelectorAll('.qcount-btn').forEach(btn => {
+                    if (Number(btn.dataset.q) === count) {
+                        btn.classList.add('bg-ink', 'text-llima');
+                        btn.classList.remove('bg-white', 'text-ink');
+                    } else {
+                        btn.classList.remove('bg-ink', 'text-llima');
+                        btn.classList.add('bg-white', 'text-ink');
+                    }
+                });
+                this.updateAvailablePoolUI();
+            }
+
+            getFilteredItemsPool() {
+                let pool = [];
+                CATEGORIES_DATA.forEach(cat => {
+                    if (this.state.selectedCategories.includes(cat.id)) {
+                        cat.items.forEach(item => {
+                            if (this.state.difficulty === 'all' || String(item.lvl) === String(this.state.difficulty)) {
+                                pool.push({
+                                    ...item,
+                                    catId: cat.id,
+                                    catName: cat.shortName,
+                                    catIcon: cat.icon,
+                                    catBadgeColor: cat.badgeColor
+                                });
+                            }
+                        });
+                    }
+                });
+                return pool;
+            }
+
+            updateAvailablePoolUI() {
+                const pool = this.getFilteredItemsPool();
+                const startBtn = document.getElementById('btn-start-game');
+                const warning = document.getElementById('selection-warning');
+                const badge = document.getElementById('pool-size-badge');
+
+                if (pool.length === 0) {
+                    startBtn.disabled = true;
+                    startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    warning.classList.remove('hidden');
+                    badge.textContent = '0 preg.';
+                } else {
+                    startBtn.disabled = false;
+                    startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    warning.classList.add('hidden');
+                    const actualCount = Math.min(this.state.questionCount, pool.length);
+                    badge.textContent = `${actualCount} preg.`;
+                }
+            }
+
+            renderSpecialCharsBar() {
+                const bar = document.getElementById('special-chars-bar');
+                bar.innerHTML = '';
+                SPECIAL_CHARS.forEach(char => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = char;
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-white hover:bg-llima active:translate-y-0.5 text-ink font-mono font-extrabold text-sm sm:text-base border-2 border-ink shadow-brutal-sm transition-all';
+                    btn.onclick = () => this.insertSpecialChar(char);
+                    bar.appendChild(btn);
+                });
+            }
+
+            insertSpecialChar(char) {
+                const input = document.getElementById('write-input');
+                if (input.disabled) return;
+                this.sfx.playClick();
+
+                const start = input.selectionStart ?? input.value.length;
+                const end = input.selectionEnd ?? input.value.length;
+                const text = input.value;
+
+                // Auto-capitalize if first letter and expected answer starts uppercase
+                let toInsert = char;
+                const expected = this.session.questions[this.session.currentIndex]?.val || '';
+                if (start === 0 && text.length === 0 && expected[0] && expected[0] === expected[0].toUpperCase() && expected[0] !== expected[0].toLowerCase()) {
+                    toInsert = char.charAt(0).toUpperCase() + char.slice(1);
+                }
+
+                input.value = text.slice(0, start) + toInsert + text.slice(end);
+                input.focus();
+                input.setSelectionRange(start + toInsert.length, start + toInsert.length);
+            }
+
+            // --- Navigation ---
+            switchView(id) {
+                ['view-hub', 'view-game', 'view-results'].forEach(v => {
+                    document.getElementById(v).classList.add('hidden');
+                });
+                document.getElementById(id).classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            goHome() {
+                this.sfx.playClick();
+                this.updateAvailablePoolUI();
+                this.switchView('view-hub');
+            }
+
+            // --- Game Session Flow ---
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            startCustomGame(customQuestions = null) {
+                const pool = customQuestions || this.getFilteredItemsPool();
+                if (pool.length === 0) return;
+
+                this.sfx.playClick();
+                const selected = customQuestions 
+                    ? this.shuffleArray(customQuestions) 
+                    : this.shuffleArray(pool).slice(0, this.state.questionCount);
+
+                this.session = {
+                    questions: selected,
+                    currentIndex: 0,
+                    hits: 0,
+                    streak: 0,
+                    maxStreak: 0,
+                    history: [],
+                    answeredCurrent: false,
+                    isReviewRun: Boolean(customQuestions)
+                };
+
+                this.switchView('view-game');
+                this.renderCurrentQuestion();
+            }
+
+            restartSameConfig() {
+                this.startCustomGame();
+            }
+
+            retryMistakes() {
+                const missed = this.session.history
+                    .filter(h => !h.isCorrect)
+                    .map(h => h.wordObj);
+                if (missed.length > 0) {
+                    this.startCustomGame(missed);
+                }
+            }
+
+            renderCurrentQuestion() {
+                const total = this.session.questions.length;
+                const idx = this.session.currentIndex;
+                const q = this.session.questions[idx];
+                this.session.answeredCurrent = false;
+
+                // Top HUD
+                document.getElementById('game-cat-indicator').textContent = `${q.catIcon} ${q.catName}`;
+                document.getElementById('game-counter').textContent = `${idx + 1} / ${total}`;
+                document.getElementById('game-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
+                document.getElementById('game-streak').textContent = this.session.streak;
+                document.getElementById('game-live-score').textContent = ((this.session.hits / total) * 10).toFixed(1);
+
+                // Card Badges
+                const catBadge = document.getElementById('question-category-badge');
+                catBadge.textContent = `${q.catIcon} ${q.catName}`;
+                catBadge.className = `px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold ${q.catBadgeColor}`;
+                document.getElementById('question-level-badge').textContent = `Nivell ${q.lvl}`;
+
+                // Prompt
+                document.getElementById('question-word').textContent = q.es;
+                document.getElementById('question-hint').textContent = q.hint || '';
+
+                // Reset card animation & feedback
+                const card = document.getElementById('question-card');
+                card.classList.remove('animate-shake', 'animate-pop');
+                void card.offsetWidth;
+                card.classList.add('animate-pop');
+                document.getElementById('feedback-box').classList.add('hidden');
+
+                if (this.state.mode === 'test') {
+                    document.getElementById('area-test').classList.remove('hidden');
+                    document.getElementById('area-write').classList.add('hidden');
+                    this.renderTestOptions(q);
+                } else {
+                    document.getElementById('area-test').classList.add('hidden');
+                    document.getElementById('area-write').classList.remove('hidden');
+
+                    const input = document.getElementById('write-input');
+                    input.value = '';
+                    input.disabled = false;
+                    input.className = 'w-full bg-paper border-3 border-ink focus:bg-white focus:ring-4 focus:ring-llima rounded-2xl px-4 py-4 text-center text-xl sm:text-2xl font-mono font-extrabold text-ink placeholder-neutral-400 focus:outline-none transition-all';
+
+                    document.getElementById('btn-check-write').classList.remove('hidden');
+                    setTimeout(() => input.focus(), 50);
+                }
+            }
+
+            renderTestOptions(q) {
+                const container = document.getElementById('area-test');
+                container.innerHTML = '';
+
+                const options = this.shuffleArray([q.val, ...q.distractors.slice(0, 3)]);
+                const letters = ['A', 'B', 'C', 'D'];
+
+                options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.value = opt;
+                    btn.className = 'option-btn brutal-btn w-full p-4 rounded-2xl bg-paper hover:bg-llima text-left flex items-center gap-3 group';
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-lg bg-ink text-white group-hover:bg-taronja flex items-center justify-center font-mono font-extrabold text-xs shrink-0 transition-colors">
+                            ${letters[i]}
+                        </span>
+                        <span class="text-base sm:text-lg font-extrabold text-ink">${opt}</span>
+                    `;
+                    btn.onclick = () => this.handleTestAnswer(opt, btn);
+                    container.appendChild(btn);
+                });
+            }
+
+            handleTestAnswer(selectedOption, clickedBtn) {
+                if (this.session.answeredCurrent) return;
+                this.session.answeredCurrent = true;
+
+                const q = this.session.questions[this.session.currentIndex];
+                const isCorrect = selectedOption === q.val;
+
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    const val = btn.dataset.value;
+                    btn.classList.remove('bg-paper', 'hover:bg-llima');
+                    if (val === q.val) {
+                        btn.classList.add('bg-maragda', 'text-ink');
+                    } else if (btn === clickedBtn && !isCorrect) {
+                        btn.classList.add('bg-corall', 'text-white');
+                    } else {
+                        btn.classList.add('bg-white', 'opacity-45');
+                    }
+                });
+
+                this.processAnswer(q, selectedOption, isCorrect);
+            }
+
+            submitWriting(e) {
+                if (e) e.preventDefault();
+                if (this.session.answeredCurrent) return;
+
+                const input = document.getElementById('write-input');
+                const userVal = input.value.trim();
+                if (!userVal) {
+                    input.focus();
+                    return;
+                }
+
+                this.session.answeredCurrent = true;
+                input.disabled = true;
+                document.getElementById('btn-check-write').classList.add('hidden');
+
+                const q = this.session.questions[this.session.currentIndex];
+                // Normalize curly apostrophes to straight apostrophes
+                const cleanUser = userVal.replace(/[’‘]/g, "'").toLowerCase();
+                const cleanTarget = q.val.replace(/[’‘]/g, "'").toLowerCase();
+                const isCorrect = cleanUser === cleanTarget;
+
+                input.classList.remove('bg-paper', 'focus:ring-4', 'focus:ring-llima');
+                if (isCorrect) {
+                    input.classList.add('bg-maragda', 'text-ink');
+                } else {
+                    input.classList.add('bg-corall', 'text-white');
+                }
+
+                this.processAnswer(q, userVal, isCorrect);
+            }
+
+            stripOrthography(str) {
+                return str
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[·'’‘\s]/g, "")
+                    .toLowerCase();
+            }
+
+            processAnswer(q, userAnswer, isCorrect) {
+                if (isCorrect) {
+                    this.session.hits++;
+                    this.session.streak++;
+                    if (this.session.streak > this.session.maxStreak) {
+                        this.session.maxStreak = this.session.streak;
+                    }
+                    this.sfx.playCorrect(this.session.streak);
+
+                    const badge = document.getElementById('streak-badge');
+                    badge.classList.add('scale-125');
+                    setTimeout(() => badge.classList.remove('scale-125'), 220);
+                } else {
+                    this.session.streak = 0;
+                    this.sfx.playWrong();
+                    document.getElementById('question-card').classList.add('animate-shake');
+                }
+
+                this.session.history.push({
+                    wordObj: q,
+                    userAnswer: userAnswer,
+                    isCorrect: isCorrect
+                });
+
+                const total = this.session.questions.length;
+                document.getElementById('game-streak').textContent = this.session.streak;
+                document.getElementById('game-live-score').textContent = ((this.session.hits / total) * 10).toFixed(1);
+
+                // Feedback Box Styling
+                const fbBox = document.getElementById('feedback-box');
+                const fbIcon = document.getElementById('feedback-icon');
+                const fbTitle = document.getElementById('feedback-title');
+                const fbDetail = document.getElementById('feedback-detail');
+                const fbRule = document.getElementById('feedback-rule');
+
+                fbBox.classList.remove('hidden', 'bg-maragda', 'bg-corall', 'bg-llima');
+
+                if (isCorrect) {
+                    fbBox.classList.add('bg-maragda');
+                    fbIcon.textContent = '🔥';
+                    const cheers = ['¡De categoria!', '¡Molt bé!', '¡Clavada!', '¡Perfecte!', '¡Això és!'];
+                    fbTitle.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+                    fbDetail.innerHTML = `Resposta correcta: <span class="font-mono bg-white px-2 py-0.5 rounded border border-ink">${q.val}</span>`;
+                } else {
+                    // Check if it was just an orthographic slip (accent / apostrophe / diaeresis) in writing mode
+                    const isMinorSlip = this.state.mode === 'write' && 
+                        this.stripOrthography(userAnswer) === this.stripOrthography(q.val);
+
+                    if (isMinorSlip) {
+                        fbBox.classList.add('bg-llima');
+                        fbIcon.textContent = '🧐';
+                        fbTitle.textContent = '¡Quasi! Ull amb l’ortografia';
+                        fbDetail.innerHTML = `Has escrit <span class="line-through font-mono">${this.escapeHTML(userAnswer)}</span>, però és <span class="font-mono bg-white px-2 py-0.5 rounded border border-ink">${q.val}</span>`;
+                    } else {
+                        fbBox.classList.add('bg-corall');
+                        fbIcon.textContent = '💥';
+                        fbTitle.textContent = '¡Parany caçat!';
+                        fbDetail.innerHTML = `Forma normativa: <span class="font-mono bg-white px-2 py-0.5 rounded border border-ink">${q.val}</span>`;
+                    }
+                }
+
+                fbRule.innerHTML = `💡 <strong>Regla:</strong> ${q.rule}`;
+
+                setTimeout(() => {
+                    document.getElementById('btn-next-question').focus();
+                }, 40);
+            }
+
+            nextQuestion() {
+                this.sfx.playClick();
+                this.session.currentIndex++;
+                if (this.session.currentIndex < this.session.questions.length) {
+                    this.renderCurrentQuestion();
+                } else {
+                    this.finishRound();
+                }
+            }
+
+            finishRound() {
+                const total = this.session.questions.length;
+                const grade = Math.round(((this.session.hits / total) * 10) * 10) / 10;
+                const passed = grade >= 5.0;
+
+                const mult = this.state.mode === 'write' ? 1.5 : 1.0;
+                const xpEarned = Math.round((this.session.hits * 15 + this.session.maxStreak * 5) * mult);
+                this.state.xp += xpEarned;
+
+                if (!this.session.isReviewRun) {
+                    this.state.gradesHistory.push(grade);
+                }
+
+                this.saveProgress();
+                this.updateHeaderStats();
+                this.sfx.playFinish(passed);
+
+                // Qualification Badge
+                let qualText = 'INSUFICIENT';
+                let qualBg = 'bg-corall text-white';
+                let emoji = '📚';
+                let msg = 'Cal repassar les trampes! Prem "Repassar fallades" i a per totes.';
+
+                if (grade >= 9.0) {
+                    qualText = 'EXCEL·LENT';
+                    qualBg = 'bg-llima text-ink';
+                    emoji = '🏆';
+                    msg = '¡Nivell de Matrícula d’Honor! Ni un pèl de castellanisme.';
+                } else if (grade >= 7.0) {
+                    qualText = 'NOTABLE';
+                    qualBg = 'bg-maragda text-ink';
+                    emoji = '🚀';
+                    msg = '¡Molt bona ronda! Tens el valencià ben afilat.';
+                } else if (grade >= 5.0) {
+                    qualText = 'APROVAT';
+                    qualBg = 'bg-cobalt text-white';
+                    emoji = '👍';
+                    msg = 'Superat! Mira en quin grup has fallat més per a pujar nota.';
+                }
+
+                document.getElementById('result-emoji').textContent = emoji;
+                const qualEl = document.getElementById('result-qualification');
+                qualEl.textContent = qualText;
+                qualEl.className = `px-4 py-1 rounded-full text-xs font-mono font-extrabold uppercase tracking-widest border-2 border-ink ${qualBg}`;
+
+                document.getElementById('result-title').textContent = this.session.isReviewRun 
+                    ? 'Repàs de Fallades Completat' 
+                    : 'Butlletí de Notes';
+                document.getElementById('result-grade').textContent = grade.toFixed(1);
+                document.getElementById('result-message').textContent = msg;
+                document.getElementById('result-hits').textContent = `${this.session.hits}/${total}`;
+                document.getElementById('result-streak').textContent = `🔥 ${this.session.maxStreak}`;
+                document.getElementById('result-xp').textContent = `+${xpEarned}`;
+
+                // Breakdown by Category
+                const catStats = {};
+                this.session.history.forEach(item => {
+                    const key = item.wordObj.catName;
+                    if (!catStats[key]) {
+                        catStats[key] = { icon: item.wordObj.catIcon, hits: 0, total: 0 };
+                    }
+                    catStats[key].total++;
+                    if (item.isCorrect) catStats[key].hits++;
+                });
+
+                const breakdownList = document.getElementById('category-breakdown-list');
+                breakdownList.innerHTML = '';
+                Object.entries(catStats).forEach(([catName, stat]) => {
+                    const pct = Math.round((stat.hits / stat.total) * 100);
+                    const barColor = pct >= 70 ? 'bg-maragda' : pct >= 50 ? 'bg-llima' : 'bg-corall';
+                    const div = document.createElement('div');
+                    div.className = 'bg-white p-2.5 rounded-xl border-2 border-ink flex items-center justify-between gap-2';
+                    div.innerHTML = `
+                        <span class="text-xs font-extrabold text-ink truncate">${stat.icon} ${catName}</span>
+                        <span class="px-2 py-0.5 rounded-md border border-ink font-mono font-extrabold text-xs ${barColor} text-ink shrink-0">
+                            ${stat.hits}/${stat.total} (${pct}%)
+                        </span>
+                    `;
+                    breakdownList.appendChild(div);
+                });
+
+                // Mistakes button
+                const mistakes = this.session.history.filter(h => !h.isCorrect);
+                const btnRetry = document.getElementById('btn-retry-mistakes');
+                if (mistakes.length > 0) {
+                    btnRetry.classList.remove('hidden');
+                    document.getElementById('mistakes-count').textContent = mistakes.length;
+                } else {
+                    btnRetry.classList.add('hidden');
+                }
+
+                // Review Table
+                const tbody = document.getElementById('review-table-body');
+                tbody.innerHTML = '';
+                this.session.history.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = item.isCorrect ? 'bg-white' : 'bg-red-50';
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-3 text-xs font-bold text-neutral-600 whitespace-nowrap">${item.wordObj.catIcon} ${item.wordObj.catName}</td>
+                        <td class="py-2.5 px-3 font-bold text-ink">${item.wordObj.es}</td>
+                        <td class="py-2.5 px-3 font-mono font-bold ${item.isCorrect ? 'text-maragda' : 'text-corall line-through'}">
+                            ${this.escapeHTML(item.userAnswer)}
+                        </td>
+                        <td class="py-2.5 px-3 font-mono font-extrabold text-ink">${item.wordObj.val}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                this.switchView('view-results');
+
+                if (passed && typeof confetti === 'function') {
+                    confetti({
+                        particleCount: grade >= 9 ? 110 : 60,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#FF5E1A', '#FACC15', '#1D4ED8', '#10B981']
+                    });
+                }
+            }
+
+            // --- Reset Modal ---
+            confirmResetProgress() {
+                this.sfx.playClick();
+                const m = document.getElementById('reset-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            }
+
+            closeResetModal() {
+                const m = document.getElementById('reset-modal');
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+
+            executeResetProgress() {
+                localStorage.removeItem(this.storageKey);
+                this.state.xp = 0;
+                this.state.gradesHistory = [];
+                this.closeResetModal();
+                this.updateHeaderStats();
+            }
+
+            escapeHTML(str) {
+                return str.replace(/[&<>'"]/g, tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag]));
+            }
+        }
+
+        let app;
+        window.addEventListener('DOMContentLoaded', () => {
+            app = new BalenciaApp();
+        });
+    </script>
+<script>
+/* ===== BALENCIÁ · MILLORES (teclat, veu, estudi, quadern, contrarellotge, rang) ===== */
+(() => {
+const P = BalenciaApp.prototype, $ = id => document.getElementById(id);
+const RANKS = [[0,'Aprenent 🌱'],[100,'Estudiant 📘'],[300,'Escriptor ✒️'],[700,'Mestre 🎓'],[1500,'Acadèmic 🏛️']];
+const dec = (it, c) => ({ ...it, catId: c.id, catName: c.shortName, catIcon: c.icon, catBadgeColor: c.badgeColor });
+const speak = t => { try { if (!window.speechSynthesis) return; speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'ca-ES'; u.rate = .85;
+  const v = speechSynthesis.getVoices().find(v => /^ca/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {} };
+const note = (s, q, ok) => { s.notebook = s.notebook || {}; const k = q.val;
+  if (!ok) s.notebook[k] = { w: ((s.notebook[k] || {}).w || 0) + 1, ok: 0 };
+  else if (s.notebook[k] && ++s.notebook[k].ok >= 2) delete s.notebook[k]; };
+
+/* --- Injectar HTML nou --- */
+$('view-results').insertAdjacentHTML('afterend', `
+<section id="view-flash" class="hidden max-w-2xl w-full mx-auto space-y-4">
+  <div class="bg-white border-2 border-ink shadow-brutal rounded-2xl p-3.5 flex items-center gap-3">
+    <button onclick="app.goHome()" class="w-10 h-10 rounded-xl bg-paperDark hover:bg-corall hover:text-white border-2 border-ink font-extrabold" title="Eixir">✕</button>
+    <div class="flex-1"><div class="flex justify-between text-xs font-mono font-extrabold mb-1"><span class="text-cobalt">📖 Mode estudi</span><span id="flash-count"></span></div>
+    <div class="h-3.5 bg-paperDark rounded-full overflow-hidden border-2 border-ink"><div id="flash-bar" class="h-full bg-maragda transition-all duration-300" style="width:0%"></div></div></div>
+  </div>
+  <div id="flash-card" role="button" tabindex="0" onclick="app.flipFlash()" class="brutal-card rounded-3xl min-h-[300px] p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer select-none"></div>
+  <div id="flash-actions" class="grid grid-cols-2 gap-3">
+    <button onclick="app.flashAnswer(false)" class="brutal-btn py-3.5 rounded-2xl bg-white font-display font-extrabold text-base">↻ Repassar <span class="hidden sm:inline text-xs font-mono">(←)</span></button>
+    <button onclick="app.flashAnswer(true)" class="brutal-btn py-3.5 rounded-2xl bg-maragda font-display font-extrabold text-base">✓ Ja ho sé <span class="hidden sm:inline text-xs font-mono">(→)</span></button>
+  </div>
+  <p class="hidden sm:block text-center text-[11px] font-mono font-bold text-neutral-600">⌨️ Espai: girar · ← repassar · → ja ho sé · Esc eixir</p>
+</section>`);
+
+const cta = $('btn-start-game').parentElement;
+cta.insertAdjacentHTML('beforebegin', `
+<div class="mt-6 pt-5 border-t-2 border-dashed border-neutral-300">
+  <div class="text-xs font-mono font-extrabold text-ink mb-3">Extres per a aprendre més ràpid</div>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+    <button onclick="app.startFlash()" class="brutal-btn p-3 rounded-xl bg-white text-left font-bold text-sm"><div>📖 Estudiar primer</div><div class="text-[11px] font-normal opacity-80">Targetes que es giren</div></button>
+    <button id="btn-notebook" onclick="app.startNotebook()" class="brutal-btn p-3 rounded-xl bg-white text-left font-bold text-sm"><div>📓 Quadern (<span id="nb-count">0</span>)</div><div class="text-[11px] font-normal opacity-80">Les teues fallades</div></button>
+    <button id="btn-timed" onclick="app.toggleTimed()" class="brutal-btn p-3 rounded-xl bg-white text-left font-bold text-sm"><div>⏱ Contrarellotge: <b>NO</b></div><div class="text-[11px] font-normal opacity-80">12 s per pregunta</div></button>
+    <button id="btn-voice" onclick="app.toggleVoice()" class="brutal-btn p-3 rounded-xl bg-white text-left font-bold text-sm"><div>🗣️ Veu automàtica: <b>NO</b></div><div class="text-[11px] font-normal opacity-80">Escoltes la resposta</div></button>
+  </div>
+  <button id="btn-weak" onclick="app.startWeak()" class="hidden brutal-btn mt-3 w-full py-3 rounded-xl bg-llima font-extrabold text-sm"></button>
+</div>`);
+
+document.querySelector('header').insertAdjacentHTML('afterend', `
+<div class="w-full max-w-5xl mx-auto px-4 flex items-center gap-3">
+  <span id="rank-chip" class="px-2.5 py-1 rounded-lg bg-white border-2 border-ink font-extrabold text-xs shrink-0">Aprenent 🌱</span>
+  <div class="flex-1 h-2.5 bg-white rounded-full border-2 border-ink overflow-hidden"><div id="rank-fill" class="h-full bg-taronja transition-all duration-500" style="width:0%"></div></div>
+  <span id="rank-next" class="text-[11px] font-mono font-bold text-neutral-600 hidden sm:block"></span>
+  <span id="day-streak" class="px-2.5 py-1 rounded-lg bg-white border-2 border-ink font-mono font-extrabold text-xs shrink-0" title="Dies seguits practicant">📅 0</span>
+</div>`);
+
+$('question-card').insertAdjacentHTML('afterbegin', `<div class="invisible absolute top-0 left-0 right-0 h-2.5 rounded-t-[21px] overflow-hidden"><div id="timer-bar" class="h-full bg-taronja" style="width:100%"></div></div>`);
+$('question-card').insertAdjacentHTML('afterend', `<p class="hidden sm:block text-center text-[11px] font-mono font-bold text-neutral-600">⌨️ 1-4 o A-D: triar · Enter: següent · V: escoltar · Esc: eixir</p>`);
+
+/* --- Navegació i rellotge --- */
+const sv = P.switchView;
+P.switchView = function (id) { $('view-flash').classList.add('hidden'); this.stopTimer(); sv.call(this, id); };
+P.stopTimer = function () { clearInterval(this._tm); $('timer-bar').parentElement.classList.add('invisible'); };
+const rcq = P.renderCurrentQuestion;
+P.renderCurrentQuestion = function () {
+  rcq.call(this); this.stopTimer(); if (!this.state.timed) return;
+  const secs = this.state.mode === 'write' ? 25 : 12, bar = $('timer-bar'), t0 = Date.now();
+  bar.parentElement.classList.remove('invisible');
+  this._tm = setInterval(() => {
+    const left = 1 - (Date.now() - t0) / (secs * 1000);
+    bar.style.width = Math.max(left, 0) * 100 + '%'; bar.className = 'h-full ' + (left < .3 ? 'bg-corall' : 'bg-taronja');
+    if (left <= 0) { this.stopTimer(); if (this.session.answeredCurrent) return;
+      if (this.state.mode === 'write') { $('write-input').value = '⏱ sense temps'; this.submitWriting(); }
+      else this.handleTestAnswer('⏱ sense temps', null); }
+  }, 100);
+};
+
+/* --- Resposta: quadern, estadístiques, veu --- */
+const pa = P.processAnswer;
+P.processAnswer = function (q, a, ok) {
+  this.stopTimer(); pa.call(this, q, a, ok);
+  const s = this.state; s.catStats = s.catStats || {};
+  const c = s.catStats[q.catId] = s.catStats[q.catId] || { h: 0, t: 0 }; c.t++; if (ok) c.h++;
+  note(s, q, ok); this.saveProgress();
+  $('feedback-detail').insertAdjacentHTML('beforeend', ` <button type="button" id="btn-speak" class="ml-1 px-2 py-0.5 rounded-lg bg-white border-2 border-ink text-xs font-extrabold">🔊 Escolta</button>`);
+  $('btn-speak').onclick = () => speak(q.val); if (s.autoVoice) speak(q.val);
+};
+
+/* --- Ratxa diària, rang --- */
+const fr = P.finishRound;
+P.finishRound = function () {
+  const s = this.state, d = x => new Date(x).toISOString().slice(0, 10), today = d(Date.now());
+  if (s.lastDay !== today) { s.dayStreak = (s.lastDay === d(Date.now() - 864e5) ? (s.dayStreak || 0) : 0) + 1; s.lastDay = today; }
+  fr.call(this);
+};
+const uhs = P.updateHeaderStats;
+P.updateHeaderStats = function () {
+  uhs.call(this); const xp = this.state.xp; let i = 0; RANKS.forEach((r, j) => { if (xp >= r[0]) i = j; });
+  const nx = RANKS[i + 1]; $('rank-chip').textContent = RANKS[i][1];
+  $('rank-fill').style.width = (nx ? (xp - RANKS[i][0]) / (nx[0] - RANKS[i][0]) * 100 : 100) + '%';
+  $('rank-next').textContent = nx ? `${nx[0] - xp} XP per a ${nx[1]}` : 'Nivell màxim';
+  $('day-streak').textContent = `📅 ${this.state.dayStreak || 0}`;
+};
+
+/* --- Targetes de les categories amb % d'encert --- */
+const rcg = P.renderCategoriesGrid;
+P.renderCategoriesGrid = function () {
+  rcg.call(this); const st = this.state.catStats || {};
+  [...$('categories-grid').children].forEach((b, i) => {
+    const s = st[CATEGORIES_DATA[i].id], pct = s && s.t ? Math.round(s.h / s.t * 100) : null;
+    b.querySelector('p').insertAdjacentHTML('afterend', `<div class="mt-1.5 h-2 rounded-full border border-ink bg-white overflow-hidden"><div class="h-full ${pct == null ? '' : pct >= 70 ? 'bg-maragda' : pct >= 50 ? 'bg-llima' : 'bg-corall'}" style="width:${pct || 0}%"></div></div><div class="text-[10px] font-mono font-bold text-neutral-600 mt-0.5">${pct == null ? 'Sense provar encara' : pct + '% d’encert · ' + s.t + ' resp.'}</div>`);
+  });
+  this.renderTools();
+};
+P.renderTools = function () {
+  const s = this.state, nb = Object.keys(s.notebook || {}).length;
+  $('nb-count').textContent = nb; $('btn-notebook').disabled = !nb; $('btn-notebook').classList.toggle('opacity-50', !nb);
+  [['btn-timed', 'timed'], ['btn-voice', 'autoVoice']].forEach(([id, k]) => { $(id).querySelector('b').textContent = s[k] ? 'SÍ' : 'NO'; $(id).classList.toggle('bg-llima', !!s[k]); $(id).classList.toggle('bg-white', !s[k]); });
+  let worst = null; CATEGORIES_DATA.forEach(c => { const x = (s.catStats || {})[c.id]; if (x && x.t >= 3) { const p = x.h / x.t; if (p < 0.85 && (!worst || p < worst.p)) worst = { c, p }; } });
+  const w = $('btn-weak'); w.classList.toggle('hidden', !worst);
+  if (worst) { this._weak = worst.c; w.textContent = `🎯 Reforça el teu punt dèbil: ${worst.c.icon} ${worst.c.shortName} (${Math.round(worst.p * 100)}%)`; }
+};
+P.toggleTimed = function () { this.sfx.playClick(); this.state.timed = !this.state.timed; this.saveProgress(); this.renderTools(); };
+P.toggleVoice = function () { this.sfx.playClick(); this.state.autoVoice = !this.state.autoVoice; this.saveProgress(); this.renderTools(); if (this.state.autoVoice) speak('Molt bé'); };
+P.startNotebook = function () {
+  const nb = this.state.notebook || {}, items = [];
+  CATEGORIES_DATA.forEach(c => c.items.forEach(it => { if (nb[it.val]) items.push(dec(it, c)); }));
+  if (items.length) this.startCustomGame(items.slice(0, 20));
+};
+P.startWeak = function () { const c = this._weak; if (c) this.startCustomGame(this.shuffleArray(c.items.map(it => dec(it, c))).slice(0, this.state.questionCount)); };
+
+/* --- Mode estudi (targetes) --- */
+P.startFlash = function () {
+  const pool = this.getFilteredItemsPool(); if (!pool.length) return; this.sfx.playClick();
+  const deck = this.shuffleArray(pool).slice(0, this.state.questionCount);
+  this._fl = { deck, total: deck.length, known: 0, flipped: false };
+  sv.call(this, 'view-hub'); $('view-hub').classList.add('hidden'); $('view-flash').classList.remove('hidden'); this.renderFlash();
+};
+P.renderFlash = function () {
+  const f = this._fl, card = $('flash-card'); f.flipped = false;
+  $('flash-count').textContent = `${f.known} / ${f.total} dominades`; $('flash-bar').style.width = f.known / f.total * 100 + '%';
+  if (!f.deck.length) {
+    $('flash-actions').classList.add('hidden');
+    card.innerHTML = `<div class="text-5xl">🎉</div><h3 class="font-display text-2xl font-extrabold mt-2">Totes dominades!</h3><p class="text-sm font-bold text-neutral-600 mt-1">Ara toca comprovar-ho amb un test.</p>
+    <button onclick="event.stopPropagation();app.startCustomGame()" class="brutal-btn mt-5 px-6 py-3 rounded-2xl bg-taronja text-white font-display font-extrabold">Fer el test →</button>`;
+    if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: .6 } }); return;
+  }
+  $('flash-actions').classList.remove('hidden'); const q = f.deck[0];
+  card.innerHTML = `<span class="px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold ${q.catBadgeColor}">${q.catIcon} ${q.catName} · Nivell ${q.lvl}</span>
+  <div class="text-xs font-mono font-bold text-neutral-500 mt-4">Com es diu en valencià?</div>
+  <h2 class="font-display text-3xl sm:text-5xl font-extrabold my-3">${q.es}</h2>
+  <div id="flash-back" class="hidden w-full"><div class="font-mono text-3xl sm:text-4xl font-extrabold text-taronja">${q.val}</div>
+  <div class="text-xs font-medium bg-paperDark p-3 rounded-xl border-2 border-ink mt-4 text-left">💡 ${q.rule}</div>
+  <button onclick="event.stopPropagation();speak(this.dataset.t)" data-t="${q.val.replace(/"/g, '')}" class="mt-3 px-3 py-1 rounded-lg bg-white border-2 border-ink text-xs font-extrabold">🔊 Escolta</button></div>
+  <div id="flash-tip" class="text-xs font-bold text-neutral-500 mt-3">👆 Toca la targeta per a veure la resposta</div>`;
+};
+window.speak = speak;
+P.flipFlash = function () {
+  const f = this._fl; if (!f || !f.deck.length || f.flipped) return; f.flipped = true; this.sfx.playClick();
+  $('flash-back').classList.remove('hidden'); $('flash-tip').classList.add('hidden'); if (this.state.autoVoice) speak(f.deck[0].val);
+};
+P.flashAnswer = function (known) {
+  const f = this._fl; if (!f || !f.deck.length) return; if (!f.flipped) return this.flipFlash();
+  const q = f.deck.shift();
+  if (known) { f.known++; this.sfx.playCorrect(2); } else { f.deck.push(q); note(this.state, q, false); this.sfx.playClick(); this.saveProgress(); }
+  this.renderFlash();
+};
+
+/* --- Teclat --- */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!$('view-flash').classList.contains('hidden')) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); app.flipFlash(); }
+    else if (e.key === 'ArrowRight') app.flashAnswer(true); else if (e.key === 'ArrowLeft') app.flashAnswer(false);
+    else if (e.key === 'Escape') app.goHome(); return;
+  }
+  if ($('view-game').classList.contains('hidden')) return;
+  if (e.key === 'Escape') { app.goHome(); return; }
+  if (e.target.tagName === 'INPUT' && !e.target.disabled) return;
+  if (app.session.answeredCurrent) {
+    if (['Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); app.nextQuestion(); }
+    else if (e.key.toLowerCase() === 'v') { const b = $('btn-speak'); if (b) b.click(); } return;
+  }
+  const n = '1234'.indexOf(e.key) >= 0 && e.key.length === 1 ? +e.key - 1 : e.key.length === 1 ? 'abcd'.indexOf(e.key.toLowerCase()) : -1;
+  if (n >= 0 && app.state.mode === 'test') { const b = document.querySelectorAll('.option-btn')[n]; if (b) b.click(); }
+});
+
+/* --- Reinici i arrencada --- */
+const er = P.executeResetProgress;
+P.executeResetProgress = function () { er.call(this); Object.assign(this.state, { notebook: {}, catStats: {}, dayStreak: 0, lastDay: null }); this.saveProgress(); this.renderCategoriesGrid(); this.updateHeaderStats(); };
+window.addEventListener('DOMContentLoaded', () => { const s = app.state; s.notebook = s.notebook || {}; s.catStats = s.catStats || {}; app.renderCategoriesGrid(); app.updateHeaderStats(); });
+})();
+
+</script>
+</body>
+</html>
